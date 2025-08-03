@@ -1,7 +1,33 @@
+// app/page.tsx
 import Image from "next/image";
 import styles from "./page.module.css";
+import Recorder from "@/components/Recorder";
 
 export default function Home() {
+  const onTranscriptionComplete = async (transcribedText: string) => {
+    console.log("Transcribed:", transcribedText);
+    const gptResponse = await getGPTReply(transcribedText);
+    console.log("GPT Response:", gptResponse);
+    speak(gptResponse);
+  };
+
+  const getGPTReply = async (prompt: string) => {
+    const res = await fetch("/api/gpt", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt }),
+    });
+
+    const data = await res.json();
+    return data.choices?.[0]?.message?.content ?? "Sorry, no reply.";
+  };
+
+  const speak = (text: string) => {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en-US";
+    speechSynthesis.speak(utterance);
+  };
+
   return (
     <div className={styles.page}>
       <main className={styles.main}>
@@ -19,6 +45,9 @@ export default function Home() {
           </li>
           <li>Save and see your changes instantly.</li>
         </ol>
+
+        {/* ✅ Recorder button is here */}
+        <Recorder onTranscription={onTranscriptionComplete} />
 
         <div className={styles.ctas}>
           <a
